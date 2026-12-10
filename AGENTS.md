@@ -27,6 +27,7 @@ This file defines non-negotiable architectural, privacy, content, styling, and v
 ├── index.html                       # Main SPA shell (header, exam tabs, checklist, summary, guide, footer)
 ├── about.html                       # Static informational page explaining purpose, privacy, and offline use
 ├── styles.css                       # Single plain CSS stylesheet shared by index.html and about.html
+├── menu.js                          # Shared accessible hamburger menu toggle (used by index.html and about.html)
 ├── script.js                        # Native ES module registering the Stimulus "confession" controller
 ├── translations.js                  # UI strings, Confession Guide templates, tab registry, language transformer
 ├── manifest.json                    # PWA web app manifest (relative start_url: ".")

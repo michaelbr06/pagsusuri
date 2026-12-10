@@ -3,6 +3,7 @@ const ASSETS = [
   "./",
   "./index.html",
   "./about.html",
+  "./menu.js",
   "./script.js",
   "./translations.js",
   "./data/ten-commandments.js",

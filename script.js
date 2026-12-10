@@ -25,7 +25,6 @@ application.register(
       "editListBtn",
       "copyGuideBtn",
       "backBtn",
-      "menu",
     ];
     static values = { lang: String, activeTab: String };
 
@@ -318,10 +317,6 @@ application.register(
       this.confessionGuideViewTarget.classList.add("hidden");
       this.footerTarget.classList.remove("hidden");
       window.scrollTo(0, 0);
-    }
-
-    toggleMenu() {
-      this.menuTarget.classList.toggle("hidden");
     }
   },
 );

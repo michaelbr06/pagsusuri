@@ -46,9 +46,28 @@
   <body>
     <header>
       <div class="header-content">
-        <a href="index.html" class="header-back">
+        <a href="./index.html" class="header-back">
           <h2>Examination of Conscience</h2>
         </a>
+        <div class="header-controls">
+          <button
+            type="button"
+            class="menu-toggle"
+            aria-label="Menu"
+            aria-expanded="false"
+            aria-controls="site-menu"
+          >
+            &#9776;
+          </button>
+          <nav
+            id="site-menu"
+            class="menu-dropdown hidden"
+            aria-label="Main navigation"
+          >
+            <a href="./index.html">Home</a>
+            <a href="./about.html" aria-current="page">About</a>
+          </nav>
+        </div>
       </div>
     </header>
 
@@ -181,5 +200,7 @@
         </p>
       </div>
     </main>
+
+    <script src="./menu.js" type="module"></script>
   </body>
 </html>

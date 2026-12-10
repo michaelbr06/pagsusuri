@@ -57,10 +57,17 @@ header > .header-content > a {
   flex: 0 0 auto;
   background: none;
   border: none;
+  color: var(--primary);
   font-size: 1.4rem;
   cursor: pointer;
   padding: 4px 6px;
+  min-width: 36px;
+  min-height: 36px;
   line-height: 1;
+}
+.menu-toggle:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
 }
 .menu-dropdown {
   position: absolute;
@@ -87,6 +94,10 @@ header > .header-content > a {
 }
 .menu-dropdown a:hover {
   background: #f4f7f6;
+}
+.menu-dropdown a[aria-current="page"] {
+  color: var(--accent);
+  font-weight: 700;
 }
 .hidden {
   display: none !important;

@@ -83,15 +83,28 @@
               <option value="bs">Bisaya</option>
             </select>
             <button
-              data-action="click->confession#toggleMenu"
+              type="button"
               class="menu-toggle"
               aria-label="Menu"
+              aria-expanded="false"
+              aria-controls="site-menu"
             >
               &#9776;
             </button>
-            <div data-confession-target="menu" class="menu-dropdown hidden">
-              <a href="about.html">About</a>
-            </div>
+            <nav
+              id="site-menu"
+              class="menu-dropdown hidden"
+              aria-label="Main navigation"
+            >
+              <a
+                href="./"
+                data-action="click->confession#goHome"
+                aria-current="page"
+              >
+                Home
+              </a>
+              <a href="./about.html">About</a>
+            </nav>
           </div>
         </div>
       </header>
@@ -168,6 +181,7 @@
       </footer>
     </div>
 
-    <script src="script.js" type="module"></script>
+    <script src="./menu.js" type="module"></script>
+    <script src="./script.js" type="module"></script>
   </body>
 </html>
