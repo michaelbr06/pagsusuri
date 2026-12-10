@@ -196,7 +196,7 @@ application.register(
                         data-action="change->confession#toggleSin"
                         ${activeSelections[item.id] ? "checked" : ""}
                       />
-                      <span>${item.text}</span>
+                      <span>${item.question}</span>
                     </label>
                   `,
                 )

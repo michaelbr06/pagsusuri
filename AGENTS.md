@@ -11,7 +11,7 @@ This file defines non-negotiable architectural, privacy, content, styling, and v
 - **Sacred & Private by Design:** An examination of conscience contains deeply personal moral reflections. User privacy is a moral and technical invariant, not a feature flag. Nothing the user selects or views may ever be stored, logged, or transmitted.
 - **Zero-Build Static Hosting:** The site is served directly as static files from **GitHub Pages** (currently bound to `pagsusuri.com` via `CNAME`, and must also remain compatible with GitHub Pages subpath deployments such as `/pagsusuri/`).
 - **Readability Over Brevity:** Prefer clear, explicit, human-readable HTML, CSS, and JavaScript over clever abstractions or premature optimization.
-- **Affirmative Checklist Model:** Every examination prompt is phrased as an affirmative first-person statement (e.g., `"I neglected my daily prayers..."`). Checking an item means the penitent intends to confess that sin. Submitting compiles only the active examination's checked items into a private summary list and optional Confession Guide.
+- **Close-Ended Checklist + First-Person Summary Model:** Every examination item pairs a close-ended yes/no `question` (e.g., `"Did I neglect my daily prayers...?"`) with an affirmative first-person `text` statement (e.g., `"I neglected my daily prayers..."`). Ticking the box means `"Yes, I am guilty of this sin."` Submitting compiles only the active examination's checked items as first-person statements into a private summary list and optional Confession Guide.
 
 ---
 
@@ -120,8 +120,13 @@ export const exampleCategories = [
     items: [
       {
         id: "PREFIX1_1",               // Globally unique across ALL examinations
+        question: {
+          en: "Did I ...?",            // Required close-ended yes/no question ("Yes" = guilty)
+          tg: "... ba ...?",           // Required
+          bs: "... ba ...?",           // Required
+        },
         text: {
-          en: "I ...",                 // Required affirmative first-person statement
+          en: "I ...",                 // Required affirmative first-person statement for summary/guide
           tg: "...",                   // Required
           bs: "...",                   // Required
         },
@@ -144,7 +149,7 @@ export const exampleCategories = [
     {
       id: "tenCommandments" | "sevenCapitalSins" | "twoGeneralCommandments",
       label: string,
-      categories: [{ id: string, header: string, items: [{ id: string, text: string }] }]
+      categories: [{ id: string, header: string, items: [{ id: string, question: string, text: string }] }]
     }
   ]
 }
@@ -157,7 +162,8 @@ export const exampleCategories = [
 - **Do:** Keep every `item.id` **globally unique** across all examinations using clear prefixes (`TC<cmd>_<n>` for 10 Commandments, `CS<sin>_<n>` for 7 Capital Sins, `G<n>` / `N<n>` for 2 General Commandments).
 - **Do:** Provide complete `en`, `tg`, and `bs` translations for every new UI label, tab label, category header, and sin item. Never leave empty strings.
 - **Do:** Preserve the `{{SINS_LIST}}` placeholder in every language's `uiData.confessionGuide`.
-- **Do:** Write every prompt as a clear, concise, **affirmative first-person statement** (`"I ..."`), suitable for reading directly in the confessional.
+- **Do:** Write every `question` as a clear, concise **close-ended yes/no question** ending in `?` where answering **"Yes"** unambiguously means the penitent committed the sin (never phrase a question so "Yes" means innocent).
+- **Do:** Write every `text` as a matching **affirmative first-person statement** (`"I ..."`), suitable for reading directly in the confessional.
 - **Do:** Follow standard **Catholic catechetical numbering** for the 10 Commandments (1st: no other gods/idolatry; 9th: coveting neighbor's wife; 10th: coveting neighbor's goods) and the traditional 7 Capital Sins (Pride, Greed, Lust, Anger, Gluttony, Envy, Sloth).
 - **Do:** Keep the tone pastoral, sober, honest, and non-sensational — avoid scrupulous, shaming, or legalistic phrasing.
 - **Do:** Escape or avoid untrusted HTML characters (`<`, `>`) inside item text, since `script.js` currently interpolates `item.text` into HTML strings.
@@ -241,7 +247,8 @@ for (const lang of ["en", "tg", "bs"]) {
     for (const cat of exam.categories) {
       if (!cat.header || !cat.items.length) throw new Error(`Invalid category ${cat.id}`);
       for (const item of cat.items) {
-        if (!item.id || !item.text) throw new Error(`Invalid item in ${cat.id} (${lang})`);
+        if (!item.id || !item.question || !item.text) throw new Error(`Invalid item in ${cat.id} (${lang})`);
+        if (!item.question.trim().endsWith("?")) throw new Error(`Question must end with ?: ${item.id} (${lang})`);
         if (seen.has(item.id)) throw new Error(`Duplicate item ID: ${item.id}`);
         seen.add(item.id);
       }
