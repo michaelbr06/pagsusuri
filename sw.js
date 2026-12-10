@@ -10,6 +10,7 @@ const ASSETS = [
   "./data/two-general-commandments.js",
   "./styles.css",
   "./manifest.json",
+  "./pagsusuri-header-penitent-and-priest.png",
   "https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js",
 ];
 

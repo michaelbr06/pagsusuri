@@ -317,6 +317,14 @@ button {
   font-size: 1.1rem;
 }
 
+.about-hero-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  margin-bottom: 1.25rem;
+}
+
 .about-title {
   margin-top: 0;
 }
