@@ -189,6 +189,7 @@ application.register(
               ${cat.items
                 .map(
                   (item) => `
+                    ${item.section ? `<h4 class="subcategory-header">${item.section}</h4>` : ""}
                     <label class="sin-item">
                       <input
                         type="checkbox"

@@ -185,6 +185,7 @@ const transformCategories = (categories, lang) => {
     header: cat.header[lang] || cat.header.en,
     items: cat.items.map((item) => ({
       id: item.id,
+      section: item.section ? item.section[lang] || item.section.en : null,
       question: item.question[lang] || item.question.en,
       text: item.text[lang] || item.text.en,
     })),

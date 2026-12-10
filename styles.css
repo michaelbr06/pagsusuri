@@ -193,6 +193,15 @@ header > .header-content > a {
   margin-bottom: 15px;
   box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
+.subcategory-header {
+  margin: 18px 0 6px;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--primary);
+}
+.category-section h3 + .subcategory-header {
+  margin-top: 8px;
+}
 .sin-item {
   display: flex;
   align-items: flex-start;

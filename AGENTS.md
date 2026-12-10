@@ -32,7 +32,7 @@ This file defines non-negotiable architectural, privacy, content, styling, and v
 ├── manifest.json                    # PWA web app manifest (relative start_url: ".")
 ├── sw.js                            # Service Worker (network-first with offline cache fallback)
 └── data/
-    ├── ten-commandments.js          # 10 Commandments examination (10 categories, 67 items, IDs: TC1_1..TC10_5)
+    ├── ten-commandments.js          # 10 Commandments examination (8 sections incl. 6&9, 7&10; 73 items, IDs: TC1_1..TC8_8)
     ├── seven-capital-sins.js        # 7 Capital Sins examination (7 categories, 41 items, IDs: CS1_1..CS7_6)
     └── two-general-commandments.js  # 2 General Commandments examination (2 categories, 99 items, IDs: G1..G18, N1..N81)
 ```
@@ -120,6 +120,11 @@ export const exampleCategories = [
     items: [
       {
         id: "PREFIX1_1",               // Globally unique across ALL examinations
+        section: {                     // Optional subsection label (e.g. "(For children)")
+          en: "(For all)",
+          tg: "(Para sa lahat)",
+          bs: "(Alang sa tanan)",
+        },
         question: {
           en: "Did I ...?",            // Required close-ended yes/no question ("Yes" = guilty)
           tg: "... ba ...?",           // Required
