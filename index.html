@@ -5,13 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Examination of Conscience</title>
     <link rel="stylesheet" href="styles.css" />
-    <script src="https://unpkg.com/@hotwired/stimulus/dist/stimulus.umd.js"></script>
+    <script src="https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js"></script>
     <link rel="manifest" href="manifest.json" />
     <script>
       if ("serviceWorker" in navigator) {
-        navigator.serviceWorker
-          .register("./sw.js")
-          .then(() => console.log("Offline mode enabled."));
+        const isLocalhost = ["localhost", "127.0.0.1"].includes(
+          window.location.hostname,
+        );
+
+        if (isLocalhost) {
+          navigator.serviceWorker.getRegistrations().then((registrations) => {
+            registrations.forEach((registration) => registration.unregister());
+          });
+        } else {
+          navigator.serviceWorker
+            .register("./sw.js")
+            .then(() => console.log("Offline mode enabled."));
+        }
       }
     </script>
   </head>
@@ -24,15 +34,12 @@
             data-action="click->confession#goHome"
             title="Back to checklist"
           >
-            <h2
-              data-confession-target="uiTitle"
-              style="margin: 0; font-size: 1.1rem; cursor: pointer;"
-            ></h2>
+            <h2 data-confession-target="uiTitle" class="header-title"></h2>
           </a>
-          <div style="display: flex; align-items: center; gap: 8px; position: relative;">
+          <div class="header-controls">
             <select
               data-action="change->confession#switchLanguage"
-              style="padding: 5px; border-radius: 4px"
+              class="lang-select"
             >
               <option value="en">English</option>
               <option value="tg">Tagalog</option>
@@ -40,7 +47,7 @@
             </select>
             <button
               data-action="click->confession#toggleMenu"
-              style="background: none; border: none; font-size: 1.4rem; cursor: pointer; padding: 4px 6px; line-height: 1;"
+              class="menu-toggle"
               aria-label="Menu"
             >
               &#9776;

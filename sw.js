@@ -1,30 +1,61 @@
-const CACHE_NAME = "pagsusuri-v0.2.4";
+const CACHE_NAME = "pagsusuri-cache";
 const ASSETS = [
   "./",
   "./index.html",
+  "./about.html",
   "./script.js",
   "./translations.js",
   "./styles.css",
-  "https://unpkg.com/@hotwired/stimulus/dist/stimulus.umd.js",
+  "./manifest.json",
+  "https://unpkg.com/@hotwired/stimulus@3.2.2/dist/stimulus.umd.js",
 ];
 
-// Install: Cache all files
+// Install: Pre-cache core app files and activate immediately
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS)),
+    caches
+      .open(CACHE_NAME)
+      .then((cache) => cache.addAll(ASSETS))
+      .then(() => self.skipWaiting()),
   );
 });
 
-// Fetch: Serve from cache if offline
+// Activate: Remove any older versioned caches and take control of open pages
+self.addEventListener("activate", (event) => {
+  event.waitUntil(
+    caches
+      .keys()
+      .then((cacheNames) =>
+        Promise.all(
+          cacheNames
+            .filter((name) => name !== CACHE_NAME)
+            .map((name) => caches.delete(name)),
+        ),
+      )
+      .then(() => self.clients.claim()),
+  );
+});
+
+// Fetch: Network-first when online (updating cache), fallback to cache when offline
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") {
+    return;
+  }
+
   event.respondWith(
-    caches.match(event.request).then((cachedResponse) => {
-      // Return the cached file immediately if it exists
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-      // Otherwise, go to the network
-      return fetch(event.request);
-    }),
+    fetch(event.request)
+      .then((networkResponse) => {
+        if (
+          networkResponse &&
+          (networkResponse.ok || networkResponse.type === "opaque")
+        ) {
+          const responseToCache = networkResponse.clone();
+          caches
+            .open(CACHE_NAME)
+            .then((cache) => cache.put(event.request, responseToCache));
+        }
+        return networkResponse;
+      })
+      .catch(() => caches.match(event.request)),
   );
 });

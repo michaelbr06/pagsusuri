@@ -62,12 +62,10 @@ application.register(
     renderSummary() {
       const data = translations[this.langValue];
       let listHtml = "<ul>";
-      let count = 0;
       data.categories.forEach((cat) => {
         cat.items.forEach((item) => {
           if (this.selectionsValue[item.id]) {
             listHtml += `<li>${item.text}</li>`;
-            count++;
           }
         });
       });
@@ -143,22 +141,6 @@ application.register(
       window.location.reload();
     }
 
-    download() {
-      const data = translations[this.langValue];
-      let text = `${data.ui.summaryTitle}\n\n`;
-      data.categories.forEach((cat) => {
-        cat.items.forEach((item) => {
-          if (this.selectionsValue[item.id]) text += `- ${item.text}\n`;
-        });
-      });
-      const blob = new Blob([text], { type: "text/plain" });
-      const a = Object.assign(document.createElement("a"), {
-        href: URL.createObjectURL(blob),
-        download: "confession.txt",
-      });
-      a.click();
-    }
-
     renderConfessionGuide() {
       const data = translations[this.langValue];
       const ui = data.ui;
@@ -185,23 +167,29 @@ application.register(
       window.scrollTo(0, 0);
     }
 
-    copyGuide() {
-      const text = this.confessionGuideContentTarget.innerText;
-      const msg = translations[this.langValue].ui.confessionGuideCopied;
+    copyText(text, successMessage) {
       navigator.clipboard
         .writeText(text)
         .then(() => {
-          this.showToast(msg);
+          this.showToast(successMessage);
         })
         .catch(() => {
-          const range = document.createRange();
-          range.selectNodeContents(this.confessionGuideContentTarget);
-          const sel = window.getSelection();
-          sel.removeAllRanges();
-          sel.addRange(range);
+          const textarea = document.createElement("textarea");
+          textarea.value = text;
+          textarea.style.position = "fixed";
+          textarea.style.opacity = "0";
+          document.body.appendChild(textarea);
+          textarea.select();
           document.execCommand("copy");
-          this.showToast(msg);
+          document.body.removeChild(textarea);
+          this.showToast(successMessage);
         });
+    }
+
+    copyGuide() {
+      const text = this.confessionGuideContentTarget.innerText;
+      const message = translations[this.langValue].ui.confessionGuideCopied;
+      this.copyText(text, message);
     }
 
     backToSummary() {
@@ -220,24 +208,7 @@ application.register(
           }
         });
       });
-      const msg = data.ui.copyListCopied;
-
-      navigator.clipboard
-        .writeText(text)
-        .then(() => {
-          this.showToast(msg);
-        })
-        .catch(() => {
-          const textarea = document.createElement("textarea");
-          textarea.value = text;
-          textarea.style.position = "fixed";
-          textarea.style.opacity = "0";
-          document.body.appendChild(textarea);
-          textarea.select();
-          document.execCommand("copy");
-          document.body.removeChild(textarea);
-          this.showToast(msg);
-        });
+      this.copyText(text, data.ui.copyListCopied);
     }
 
     goHome() {
