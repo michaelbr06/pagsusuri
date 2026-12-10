@@ -1,4 +1,4 @@
-import { translations } from "./translations.js";
+import { DEFAULT_EXAM_ID, translations } from "./translations.js";
 
 const application = Stimulus.Application.start();
 
@@ -6,6 +6,7 @@ application.register(
   "confession",
   class extends Stimulus.Controller {
     static targets = [
+      "tabs",
       "container",
       "uiTitle",
       "submitBtn",
@@ -14,20 +15,62 @@ application.register(
       "summaryView",
       "summaryContent",
       "summaryTitle",
+      "summarySubtitle",
       "footer",
       "confessionGuideView",
       "confessionGuideTitle",
       "confessionGuideContent",
       "confessionGuideBtn",
       "copyListBtn",
+      "editListBtn",
+      "copyGuideBtn",
+      "backBtn",
       "menu",
     ];
-    static values = { lang: String, selections: Object };
+    static values = { lang: String, activeTab: String };
 
     connect() {
-      this.selectionsValue = {};
       this.langValue = "en";
+      this.activeTabValue = DEFAULT_EXAM_ID;
+      this.selectionsByTab = {};
       this.render();
+    }
+
+    getLanguageData() {
+      return translations[this.langValue] || translations.en;
+    }
+
+    getActiveExamination() {
+      const data = this.getLanguageData();
+      return (
+        data.examinations.find((exam) => exam.id === this.activeTabValue) ||
+        data.examinations[0]
+      );
+    }
+
+    getSelectionsForTab(tabId) {
+      return this.selectionsByTab[tabId] || {};
+    }
+
+    getSelectedCountForTab(tabId) {
+      const tabSelections = this.getSelectionsForTab(tabId);
+      return Object.values(tabSelections).filter(Boolean).length;
+    }
+
+    getSelectedItemsForActiveTab() {
+      const activeExam = this.getActiveExamination();
+      const activeSelections = this.getSelectionsForTab(activeExam.id);
+      const selectedItems = [];
+
+      activeExam.categories.forEach((category) => {
+        category.items.forEach((item) => {
+          if (activeSelections[item.id]) {
+            selectedItems.push(item);
+          }
+        });
+      });
+
+      return selectedItems;
     }
 
     showToast(message) {
@@ -46,86 +89,145 @@ application.register(
     switchLanguage(event) {
       this.langValue = event.target.value;
       this.render();
-      const data = translations[this.langValue];
+
       if (!this.summaryViewTarget.classList.contains("hidden")) {
-        this.confessionGuideBtnTarget.innerText = data.ui.confessionGuideBtn;
-        this.copyListBtnTarget.innerText = data.ui.copyListBtn;
         this.renderSummary();
       }
+
       if (!this.confessionGuideViewTarget.classList.contains("hidden")) {
-        this.confessionGuideBtnTarget.innerText = data.ui.confessionGuideBtn;
-        this.confessionGuideTitleTarget.innerText =
-          data.ui.confessionGuideTitle;
+        this.renderConfessionGuideContent();
       }
     }
 
-    renderSummary() {
-      const data = translations[this.langValue];
-      let listHtml = "<ul>";
-      data.categories.forEach((cat) => {
-        cat.items.forEach((item) => {
-          if (this.selectionsValue[item.id]) {
-            listHtml += `<li>${item.text}</li>`;
-          }
-        });
-      });
-      listHtml += "</ul>";
-      this.summaryContentTarget.innerHTML = listHtml;
+    switchTab(event) {
+      const nextTabId = event.currentTarget.dataset.tabId;
+      if (!nextTabId || nextTabId === this.activeTabValue) {
+        return;
+      }
+
+      this.activeTabValue = nextTabId;
+      this.renderTabs();
+      this.renderChecklist();
+      window.scrollTo(0, 0);
     }
 
     toggleSin(event) {
-      const id = event.target.dataset.id;
-      this.selectionsValue = {
-        ...this.selectionsValue,
-        [id]: event.target.checked,
+      const itemId = event.target.dataset.id;
+      const tabId = this.activeTabValue;
+      const currentTabSelections = this.getSelectionsForTab(tabId);
+
+      this.selectionsByTab[tabId] = {
+        ...currentTabSelections,
+        [itemId]: event.target.checked,
       };
+
+      this.renderTabs();
     }
 
     render() {
-      const data = translations[this.langValue];
-      this.uiTitleTarget.innerText = data.ui.title;
-      this.submitBtnTarget.innerText = data.ui.prepareBtn;
-      this.resetBtnTarget.innerText = data.ui.resetBtn;
-      this.summaryTitleTarget.innerText = data.ui.summaryTitle;
+      const { ui } = this.getLanguageData();
+      this.uiTitleTarget.innerText = ui.title;
+      this.submitBtnTarget.innerText = ui.prepareBtn;
+      this.resetBtnTarget.innerText = ui.resetBtn;
+      this.summaryTitleTarget.innerText = ui.summaryTitle;
+      this.confessionGuideBtnTarget.innerText = ui.confessionGuideBtn;
+      this.copyListBtnTarget.innerText = ui.copyListBtn;
+      this.editListBtnTarget.innerText = ui.editListBtn;
+      this.copyGuideBtnTarget.innerText = ui.copyGuideBtn;
+      this.backBtnTarget.innerText = ui.backBtn;
+      this.confessionGuideTitleTarget.innerText = ui.confessionGuideTitle;
 
-      this.containerTarget.innerHTML = data.categories
+      this.renderTabs();
+      this.renderChecklist();
+    }
+
+    renderTabs() {
+      const { examinations } = this.getLanguageData();
+
+      this.tabsTarget.innerHTML = examinations
+        .map((exam) => {
+          const isActive = exam.id === this.activeTabValue;
+          const selectedCount = this.getSelectedCountForTab(exam.id);
+          const countBadge =
+            selectedCount > 0
+              ? `<span class="tab-count" aria-label="${selectedCount} selected">${selectedCount}</span>`
+              : "";
+
+          return `
+            <button
+              type="button"
+              role="tab"
+              id="tab-${exam.id}"
+              class="tab-btn ${isActive ? "active" : ""}"
+              aria-selected="${isActive ? "true" : "false"}"
+              aria-controls="exam-panel"
+              data-tab-id="${exam.id}"
+              data-action="click->confession#switchTab"
+            >
+              <span>${exam.label}</span>
+              ${countBadge}
+            </button>
+          `;
+        })
+        .join("");
+
+      this.containerTarget.setAttribute(
+        "aria-labelledby",
+        `tab-${this.activeTabValue}`,
+      );
+    }
+
+    renderChecklist() {
+      const activeExam = this.getActiveExamination();
+      const activeSelections = this.getSelectionsForTab(activeExam.id);
+
+      this.containerTarget.innerHTML = activeExam.categories
         .map(
           (cat) => `
-                    <div class="category-section">
-                        <h3>${cat.header}</h3>
-                        ${cat.items
-                          .map(
-                            (item) => `
-                            <label class="sin-item">
-                                <input type="checkbox" data-id="${item.id}" 
-                                       data-action="change->confession#toggleSin"
-                                       ${this.selectionsValue[item.id] ? "checked" : ""}>
-                                <span>${item.text}</span>
-                            </label>
-                        `,
-                          )
-                          .join("")}
-                    </div>
-                `,
+            <div class="category-section">
+              <h3>${cat.header}</h3>
+              ${cat.items
+                .map(
+                  (item) => `
+                    <label class="sin-item">
+                      <input
+                        type="checkbox"
+                        data-id="${item.id}"
+                        data-action="change->confession#toggleSin"
+                        ${activeSelections[item.id] ? "checked" : ""}
+                      />
+                      <span>${item.text}</span>
+                    </label>
+                  `,
+                )
+                .join("")}
+            </div>
+          `,
         )
         .join("");
     }
 
+    renderSummary() {
+      const activeExam = this.getActiveExamination();
+      const selectedItems = this.getSelectedItemsForActiveTab();
+
+      this.summarySubtitleTarget.innerText = activeExam.label;
+
+      const listItemsHtml = selectedItems
+        .map((item) => `<li>${item.text}</li>`)
+        .join("");
+
+      this.summaryContentTarget.innerHTML = `<ul>${listItemsHtml}</ul>`;
+    }
+
     submit() {
-      let count = 0;
-      const data = translations[this.langValue];
-      data.categories.forEach((cat) => {
-        cat.items.forEach((item) => {
-          if (this.selectionsValue[item.id]) {
-            count++;
-          }
-        });
-      });
+      const { ui } = this.getLanguageData();
+      const selectedItems = this.getSelectedItemsForActiveTab();
 
-      if (count === 0) return this.showToast("Select at least one first.");
+      if (selectedItems.length === 0) {
+        return this.showToast(ui.selectAtLeastOne);
+      }
 
-      this.confessionGuideBtnTarget.innerText = data.ui.confessionGuideBtn;
-      this.copyListBtnTarget.innerText = data.ui.copyListBtn;
       this.renderSummary();
       this.toggleView();
     }
@@ -141,18 +243,12 @@ application.register(
       window.location.reload();
     }
 
-    renderConfessionGuide() {
-      const data = translations[this.langValue];
-      const ui = data.ui;
-
-      let sinsList = "";
-      data.categories.forEach((cat) => {
-        cat.items.forEach((item) => {
-          if (this.selectionsValue[item.id]) {
-            sinsList += `   - ${item.text}\n`;
-          }
-        });
-      });
+    renderConfessionGuideContent() {
+      const { ui } = this.getLanguageData();
+      const selectedItems = this.getSelectedItemsForActiveTab();
+      const sinsList = selectedItems
+        .map((item) => `   - ${item.text}\n`)
+        .join("");
 
       const guide = ui.confessionGuide.replace(
         "{{SINS_LIST}}",
@@ -161,7 +257,10 @@ application.register(
 
       this.confessionGuideTitleTarget.innerText = ui.confessionGuideTitle;
       this.confessionGuideContentTarget.innerText = guide;
+    }
 
+    renderConfessionGuide() {
+      this.renderConfessionGuideContent();
       this.summaryViewTarget.classList.add("hidden");
       this.confessionGuideViewTarget.classList.remove("hidden");
       window.scrollTo(0, 0);
@@ -188,7 +287,7 @@ application.register(
 
     copyGuide() {
       const text = this.confessionGuideContentTarget.innerText;
-      const message = translations[this.langValue].ui.confessionGuideCopied;
+      const message = this.getLanguageData().ui.confessionGuideCopied;
       this.copyText(text, message);
     }
 
@@ -199,19 +298,20 @@ application.register(
     }
 
     copyList() {
-      const data = translations[this.langValue];
-      let text = `${data.ui.summaryTitle}\n\n`;
-      data.categories.forEach((cat) => {
-        cat.items.forEach((item) => {
-          if (this.selectionsValue[item.id]) {
-            text += `- ${item.text}\n`;
-          }
-        });
+      const { ui } = this.getLanguageData();
+      const activeExam = this.getActiveExamination();
+      const selectedItems = this.getSelectedItemsForActiveTab();
+
+      let text = `${ui.summaryTitle} (${activeExam.label})\n\n`;
+      selectedItems.forEach((item) => {
+        text += `- ${item.text}\n`;
       });
-      this.copyText(text, data.ui.copyListCopied);
+
+      this.copyText(text, ui.copyListCopied);
     }
 
-    goHome() {
+    goHome(event) {
+      if (event) event.preventDefault();
       this.checklistViewTarget.classList.remove("hidden");
       this.summaryViewTarget.classList.add("hidden");
       this.confessionGuideViewTarget.classList.add("hidden");

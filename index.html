@@ -61,11 +61,22 @@
 
       <main class="container">
         <div data-confession-target="checklistView">
-          <div data-confession-target="container"></div>
+          <nav
+            class="exam-tabs"
+            role="tablist"
+            aria-label="Examination of Conscience types"
+            data-confession-target="tabs"
+          ></nav>
+          <div
+            data-confession-target="container"
+            role="tabpanel"
+            id="exam-panel"
+          ></div>
         </div>
 
         <div data-confession-target="summaryView" class="hidden">
-          <h2 data-confession-target="summaryTitle"></h2>
+          <h2 data-confession-target="summaryTitle" class="summary-title"></h2>
+          <p data-confession-target="summarySubtitle" class="summary-subtitle"></p>
           <div data-confession-target="summaryContent"></div>
           <div class="summary-actions">
             <button data-action="click->confession#renderConfessionGuide" class="btn-submit" data-confession-target="confessionGuideBtn">
@@ -75,6 +86,7 @@
             <button
               data-action="click->confession#toggleView"
               class="btn-reset"
+              data-confession-target="editListBtn"
             >
               Edit List
             </button>
@@ -85,12 +97,17 @@
           <h2 data-confession-target="confessionGuideTitle"></h2>
           <pre data-confession-target="confessionGuideContent" class="guide-text"></pre>
           <div class="summary-actions">
-            <button data-action="click->confession#copyGuide" class="btn-submit">
+            <button
+              data-action="click->confession#copyGuide"
+              class="btn-submit"
+              data-confession-target="copyGuideBtn"
+            >
               Copy Guide
             </button>
             <button
               data-action="click->confession#backToSummary"
               class="btn-reset"
+              data-confession-target="backBtn"
             >
               Back
             </button>
